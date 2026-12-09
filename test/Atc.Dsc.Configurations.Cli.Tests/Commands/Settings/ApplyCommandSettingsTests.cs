@@ -54,4 +54,31 @@ public sealed class ApplyCommandSettingsTests
         Assert.False(result.Successful);
         Assert.Equal("Specify profile(s), --all, or --file.", result.Message);
     }
+
+    [Fact]
+    public void Validate_JsonWithoutYes_SaysJsonRequiresYes()
+    {
+        // Arrange
+        var settings = new ApplyCommandSettings { Profiles = ["dotnet"], Json = true };
+
+        // Act
+        var result = settings.Validate();
+
+        // Assert
+        Assert.False(result.Successful);
+        Assert.Equal("--json requires --yes.", result.Message);
+    }
+
+    [Fact]
+    public void Validate_JsonWithYes_IsSuccessful()
+    {
+        // Arrange
+        var settings = new ApplyCommandSettings { Profiles = ["dotnet"], Json = true, Yes = true };
+
+        // Act
+        var result = settings.Validate();
+
+        // Assert
+        Assert.True(result.Successful);
+    }
 }

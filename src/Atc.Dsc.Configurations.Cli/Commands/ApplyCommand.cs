@@ -3,13 +3,15 @@ namespace Atc.Dsc.Configurations.Cli.Commands;
 /// <summary>
 /// <c>atc-dsc apply &lt;profiles&gt;</c> — downloads and applies one or more DSC profiles
 /// to configure the system. Supports <c>--all</c>, <c>--file</c>,
-/// and <c>--yes</c> for non-interactive confirmation.
+/// <c>--yes</c> for non-interactive confirmation, and <c>--json</c> (with <c>--yes</c>),
+/// which writes only the results as a JSON document.
 /// </summary>
 public sealed class ApplyCommand(
     IProfileRepository repository,
     IDscClient dscClient,
     EnvironmentInfo envInfo,
-    JsonSerializerOptions jsonOptions)
+    JsonSerializerOptions jsonOptions,
+    IAnsiConsole console)
     : AsyncCommand<ApplyCommandSettings>
 {
     /// <inheritdoc />
@@ -36,58 +38,74 @@ public sealed class ApplyCommand(
         }
         catch (Exception ex) when (ex is FileNotFoundException or HttpRequestException)
         {
-            AnsiConsole.MarkupLine($"[red]Error:[/] {ex.Message.EscapeMarkup()}");
+            console.MarkupLine($"[red]Error:[/] {ex.Message.EscapeMarkup()}");
             return ConsoleExitStatusCodes.Failure;
         }
 
         if (filesToApply.Count == 0)
         {
-            AnsiConsole.MarkupLine("[yellow]No profiles to apply.[/]");
+            if (settings.Json)
+            {
+                await WriteJsonAsync([], cancellationToken);
+            }
+            else
+            {
+                console.MarkupLine("[yellow]No profiles to apply.[/]");
+            }
+
             return ConsoleExitStatusCodes.Success;
         }
 
         if (!settings.Yes &&
-            !await ConfirmApplyAsync(filesToApply))
+            !await ConfirmApplyAsync(filesToApply, cancellationToken))
         {
             return ConsoleExitStatusCodes.Success;
         }
 
         var (results, hasFailure) = await ApplyProfilesAsync(
-            dscClient,
             filesToApply,
             settings.Continue,
+            settings.Json,
             cancellationToken);
 
-        RenderSummary(results, settings.Json);
+        if (settings.Json)
+        {
+            await WriteJsonAsync(results, cancellationToken);
+        }
+        else
+        {
+            RenderSummary(results);
+        }
 
         return hasFailure ? ConsoleExitStatusCodes.Failure : ConsoleExitStatusCodes.Success;
     }
 
-    private static void RenderAdminWarning()
+    private void RenderAdminWarning()
     {
-        AnsiConsole.MarkupLine("[yellow bold]Apply requires administrator privileges.[/]");
-        AnsiConsole.MarkupLine("[dim]Restart your terminal as administrator, or use 'atc-dsc test' instead.[/]");
+        console.MarkupLine("[yellow bold]Apply requires administrator privileges.[/]");
+        console.MarkupLine("[dim]Restart your terminal as administrator, or use 'atc-dsc test' instead.[/]");
     }
 
-    private static Task<bool> ConfirmApplyAsync(
-        List<(string Name, string Path)> filesToApply)
+    private Task<bool> ConfirmApplyAsync(
+        List<(string Name, string Path)> filesToApply,
+        CancellationToken cancellationToken)
     {
-        AnsiConsole.MarkupLine("[bold]The following profiles will be applied:[/]");
+        console.MarkupLine("[bold]The following profiles will be applied:[/]");
 
         foreach (var (name, _) in filesToApply)
         {
-            AnsiConsole.MarkupLine($"  - {name.EscapeMarkup()}");
+            console.MarkupLine($"  - {name.EscapeMarkup()}");
         }
 
-        AnsiConsole.WriteLine();
+        console.WriteLine();
 
-        return AnsiConsole.ConfirmAsync("Proceed?");
+        return console.ConfirmAsync("Proceed?", cancellationToken: cancellationToken);
     }
 
-    private static async Task<(List<ExecutionResult> Results, bool HasFailure)> ApplyProfilesAsync(
-        IDscClient client,
+    private async Task<(List<ExecutionResult> Results, bool HasFailure)> ApplyProfilesAsync(
         List<(string Name, string Path)> filesToApply,
         bool continueOnFailure,
+        bool json,
         CancellationToken cancellationToken)
     {
         var results = new List<ExecutionResult>();
@@ -95,63 +113,73 @@ public sealed class ApplyCommand(
 
         foreach (var (name, path) in filesToApply)
         {
-            var result = await AnsiConsole
-                .Status()
-                .Spinner(Spinner.Known.Dots)
-                .StartAsync(
-                    $"Applying {name}...",
-                    _ => client.ApplyAsync(path, cancellationToken));
+            // With --json, nothing but the JSON document is written: no spinner and no result lines.
+            var result = json
+                ? await dscClient.ApplyAsync(path, cancellationToken)
+                : await console
+                    .Status()
+                    .Spinner(Spinner.Known.Dots)
+                    .StartAsync(
+                        $"Applying {name}...",
+                        _ => dscClient.ApplyAsync(path, cancellationToken));
 
             results.Add(result);
 
-            var statusIcon = result.Success ? "[green]PASS[/]" : "[red]FAIL[/]";
-            AnsiConsole.MarkupLine($"  {statusIcon} {result.ProfileName.EscapeMarkup()} [dim]({result.Duration.TotalSeconds:F1}s)[/]");
-
-            if (!result.Success)
+            if (!json)
             {
-                hasFailure = true;
-                RenderFailedResources(result);
+                RenderResult(result);
+            }
 
-                if (!continueOnFailure)
-                {
-                    break;
-                }
+            if (result.Success)
+            {
+                continue;
+            }
+
+            hasFailure = true;
+
+            if (!continueOnFailure)
+            {
+                break;
             }
         }
 
         return (results, hasFailure);
     }
 
-    private static void RenderFailedResources(ExecutionResult result)
+    private void RenderResult(ExecutionResult result)
     {
+        var statusIcon = result.Success ? "[green]PASS[/]" : "[red]FAIL[/]";
+        console.MarkupLine($"  {statusIcon} {result.ProfileName.EscapeMarkup()} [dim]({result.Duration.TotalSeconds:F1}s)[/]");
+
         foreach (var res in result.Results.Where(r => r.State == ResourceState.Failed))
         {
-            AnsiConsole.MarkupLine($"    [red]\u2717 {res.Name.EscapeMarkup()}[/]");
+            console.MarkupLine($"    [red]\u2717 {res.Name.EscapeMarkup()}[/]");
 
             if (res.ErrorMessage is not null)
             {
-                AnsiConsole.MarkupLine($"      {res.ErrorMessage.EscapeMarkup()}");
+                console.MarkupLine($"      {res.ErrorMessage.EscapeMarkup()}");
             }
         }
     }
 
-    private void RenderSummary(
-        List<ExecutionResult> results,
-        bool json)
+    private void RenderSummary(List<ExecutionResult> results)
     {
-        if (json)
-        {
-            var jsonText = JsonSerializer.Serialize(results, jsonOptions);
-            AnsiConsole.WriteLine(jsonText);
-        }
-
-        AnsiConsole.WriteLine();
+        console.WriteLine();
 
         var total = results.Count;
         var passed = results.Count(r => r.Success);
         var failed = total - passed;
 
-        AnsiConsole.MarkupLine($"  [bold]Results:[/] {passed} passed, {failed} failed, {total} total");
+        console.MarkupLine($"  [bold]Results:[/] {passed} passed, {failed} failed, {total} total");
+    }
+
+    private Task WriteJsonAsync(
+        List<ExecutionResult> results,
+        CancellationToken cancellationToken)
+    {
+        // Written as it is: not wrapped at the console width, which would break long string values.
+        var json = JsonSerializer.Serialize(results, jsonOptions);
+        return console.Profile.Out.Writer.WriteLineAsync(json.AsMemory(), cancellationToken);
     }
 
     private async Task<List<(string Name, string Path)>> ResolveFilesAsync(

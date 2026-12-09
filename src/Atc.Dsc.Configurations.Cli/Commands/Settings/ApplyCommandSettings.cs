@@ -18,7 +18,7 @@ public sealed class ApplyCommandSettings : CommandSettings
     public string? File { get; init; }
 
     [CommandOption("--json")]
-    [Description("Output results as JSON")]
+    [Description("Output only the results, as JSON (requires --yes)")]
     public bool Json { get; init; }
 
     [CommandOption("--yes")]
@@ -35,6 +35,11 @@ public sealed class ApplyCommandSettings : CommandSettings
         if (Profiles is null or { Length: 0 } && !All && File is null)
         {
             return ValidationResult.Error("Specify profile(s), --all, or --file.");
+        }
+
+        if (Json && !Yes)
+        {
+            return ValidationResult.Error("--json requires --yes.");
         }
 
         return ValidationResult.Success();

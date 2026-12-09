@@ -3,6 +3,7 @@ namespace Atc.Dsc.Configurations.Cli.Tests;
 public sealed class ProgramTests
 {
     [Theory]
+    [InlineData("--json requires --yes.", "apply", "dotnet", "--json")]
     [InlineData("Unknown option 'bogus'", "list", "--bogus")]
     [InlineData("Unknown command 'bogus'", "bogus")]
     [InlineData("missing required argument 'profile'", "show")]
