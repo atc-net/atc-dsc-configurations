@@ -2,6 +2,7 @@ global using System.Runtime.Versioning;
 global using System.Text.Json;
 global using Atc.Dsc.Configurations.Cli.Clients;
 global using Atc.Dsc.Configurations.Cli.Commands;
+global using Atc.Dsc.Configurations.Cli.Commands.Settings;
 global using Atc.Dsc.Configurations.Cli.Contracts;
 global using Atc.Dsc.Configurations.Cli.Diagnostics;
 global using Atc.Dsc.Configurations.Cli.Extensions;
