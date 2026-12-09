@@ -1,5 +1,6 @@
 global using System.Runtime.Versioning;
 global using System.Text.Json;
+global using Atc.Console.Spectre.Factories;
 global using Atc.Dsc.Configurations.Cli.Clients;
 global using Atc.Dsc.Configurations.Cli.Commands;
 global using Atc.Dsc.Configurations.Cli.Commands.Settings;
@@ -11,5 +12,6 @@ global using Atc.Dsc.Configurations.Cli.Repositories;
 global using Atc.Dsc.Configurations.Cli.Services;
 global using Atc.Dsc.Configurations.Cli.Tui;
 global using Atc.Nuget;
+global using Microsoft.Extensions.DependencyInjection;
 global using Spectre.Console.Cli;
 global using Spectre.Console.Testing;
