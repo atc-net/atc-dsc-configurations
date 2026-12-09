@@ -1,5 +1,31 @@
 # Changelog
 
+## [1.7.0](https://github.com/atc-net/atc-dsc-configurations/compare/v1.6.0...v1.7.0) (2026-12-09)
+
+
+### New features
+
+* **cli:** use the shared NuGet update check, which shows a notice instead of updating the tool ([0ea358f](https://github.com/atc-net/atc-dsc-configurations/commit/0ea358f2ae5e4cf97bb557bb9794def8e7594408))
+
+
+### Upgrades
+
+* **deps:** update Atc.Console.Spectre to 4.1.0 ([b317ec0](https://github.com/atc-net/atc-dsc-configurations/commit/b317ec0ba7d34438a8e3e8798b26a6f28bec6d02))
+* **deps:** update Atc.Console.Spectre to the newest version ([61bb7d5](https://github.com/atc-net/atc-dsc-configurations/commit/61bb7d559d89b3d07636fd1c0b9c920333df5db1))
+* **deps:** update Microsoft.SourceLink.GitHub, which pulled in a vulnerable package ([d73b09d](https://github.com/atc-net/atc-dsc-configurations/commit/d73b09da9e0c470211bffd0ca5afa66028154873))
+* **deps:** update the NuGet packages to the newest .NET 10 versions ([9e801df](https://github.com/atc-net/atc-dsc-configurations/commit/9e801df48696982e221889bde89243ce273f44c4))
+
+
+### Bug fixes
+
+* **cli:** apply --json writes only the JSON document ([4ee08f4](https://github.com/atc-net/atc-dsc-configurations/commit/4ee08f44172495f7d72dea4f59a4d2125b06380f))
+* **cli:** exit with code 1 for invalid arguments ([4b95687](https://github.com/atc-net/atc-dsc-configurations/commit/4b956873b270cfca800575a3eecbf946281c5c7a))
+* **cli:** list --json and test --json write only the JSON document ([7478c8c](https://github.com/atc-net/atc-dsc-configurations/commit/7478c8c1096797f76431b154a4b93d3cb5197c68))
+* **cli:** print the version for -v and --version instead of starting the interactive UI ([a8be1b4](https://github.com/atc-net/atc-dsc-configurations/commit/a8be1b4fab19811c53d3b6e38b425f157fc514d9))
+* **cli:** refuse options a command does not have ([49ac347](https://github.com/atc-net/atc-dsc-configurations/commit/49ac347b52ffce43e50525daf5d7b2c96522d4cc))
+* **cli:** show --raw writes the YAML unchanged when the output is redirected ([b74701c](https://github.com/atc-net/atc-dsc-configurations/commit/b74701c0810e4e1ccb9633f1b8718c047efe590d))
+* **tui:** open the help with ? in Windows Terminal ([a10f26a](https://github.com/atc-net/atc-dsc-configurations/commit/a10f26aa033804b1a3a711cf81d43813befd7237))
+
 ## [1.6.0](https://github.com/atc-net/atc-dsc-configurations/compare/v1.5.0...v1.6.0) (2026-05-01)
 
 
