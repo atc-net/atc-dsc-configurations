@@ -20,7 +20,7 @@ public sealed class ApplyCommand(
     {
         ArgumentNullException.ThrowIfNull(settings);
 
-        await ConsoleHelper.WriteHeaderAsync(cancellationToken);
+        await ConsoleHelper.WriteHeaderAsync(settings.Json, cancellationToken);
 
         if (!envInfo.IsAdmin)
         {

@@ -9,5 +9,6 @@ global using Atc.Dsc.Configurations.Cli.Parsers;
 global using Atc.Dsc.Configurations.Cli.Repositories;
 global using Atc.Dsc.Configurations.Cli.Services;
 global using Atc.Dsc.Configurations.Cli.Tui;
+global using Atc.Nuget;
 global using Spectre.Console.Cli;
 global using Spectre.Console.Testing;

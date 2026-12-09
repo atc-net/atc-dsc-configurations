@@ -18,7 +18,7 @@ public sealed class ListCommand(
     {
         ArgumentNullException.ThrowIfNull(settings);
 
-        await ConsoleHelper.WriteHeaderAsync(cancellationToken);
+        await ConsoleHelper.WriteHeaderAsync(settings.Json, cancellationToken);
 
         var summaries = await repository.ListProfilesAsync(cancellationToken);
 

@@ -14,7 +14,7 @@ public sealed class InteractiveCommand(
         Spectre.Console.Cli.CommandContext context,
         CancellationToken cancellationToken)
     {
-        await ConsoleHelper.WriteHeaderAsync(cancellationToken);
+        await ConsoleHelper.WriteHeaderAsync(machineReadableOutput: false, cancellationToken);
 
         RenderEnvironmentStatus(envInfo);
 
