@@ -90,6 +90,13 @@ atc-dsc apply --file ./custom.dsc.yaml
 atc-dsc update
 ```
 
+### Exit codes
+
+| Code | Meaning |
+|------|---------|
+| `0` | Success |
+| `1` | Failure: a profile failed its test or apply, a profile or file was not found, `apply` was run without administrator rights, the DSC v3 CLI is missing, invalid arguments (an unknown command or option, a missing or invalid argument) or an unexpected error |
+
 ### Direct CLI Execution
 
 ```powershell
