@@ -3,7 +3,6 @@ namespace Atc.Dsc.Configurations.Cli.UpdateCheck;
 /// <summary>
 /// Performs an opportunistic NuGet version check on startup and, when a newer
 /// stable version is found, attempts an automatic <c>dotnet tool update</c>.
-/// Adapted from atc-opc-ua's <c>UpdateCheckRunner</c>.
 /// </summary>
 internal static class UpdateCheckRunner
 {

@@ -1,7 +1,7 @@
 namespace Atc.Dsc.Configurations.Cli.Helpers;
 
 /// <summary>
-/// Prints a colored ASCII art startup banner to the console, ported from atc-opc-ua.
+/// Prints a colored ASCII art startup banner to the console.
 /// </summary>
 internal static class StartupBanner
 {
