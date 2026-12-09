@@ -4,6 +4,7 @@ namespace Atc.Dsc.Configurations.Cli.Commands;
 /// <c>atc-dsc update</c> — clears the local profile cache and forces a fresh
 /// fetch from the GitHub repository.
 /// </summary>
+/// <param name="repository">The repository whose local profile cache is cleared.</param>
 public sealed class UpdateCommand(IProfileRepository repository)
     : AsyncCommand
 {

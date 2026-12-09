@@ -4,6 +4,9 @@ namespace Atc.Dsc.Configurations.Cli.Commands;
 /// <c>atc-dsc show &lt;profile&gt;</c> — displays a tree view of a single profile's
 /// resources, dependencies, and properties, or the raw YAML with <c>--raw</c>.
 /// </summary>
+/// <param name="repository">The repository that provides the DSC profile.</param>
+/// <param name="parser">The parser that reads the profile YAML.</param>
+/// <param name="console">The console to write to.</param>
 public sealed class ShowCommand(
     IProfileRepository repository,
     IProfileParser parser,

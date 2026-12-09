@@ -319,7 +319,7 @@ public sealed class DscClientTests
         // Assert
         Assert.Single(results);
         Assert.NotNull(results[0].Duration);
-        Assert.Equal(1234, results[0].Duration!.Value.TotalMilliseconds, precision: 1);
+        Assert.Equal(1234, results[0].Duration.Value.TotalMilliseconds, precision: 1);
     }
 
     [Theory]

@@ -35,7 +35,7 @@ public sealed class YamlProfileParserTests
         Assert.Equal("Microsoft.WinGet.DSC/WinGetPackage", profile.Resources[0].Type);
         Assert.Empty(profile.Resources[0].DependsOn);
         Assert.NotNull(profile.Resources[0].Properties);
-        Assert.Equal("Git.Git", profile.Resources[0].Properties!["id"]);
+        Assert.Equal("Git.Git", profile.Resources[0].Properties["id"]);
         Assert.Single(profile.Resources[1].DependsOn);
     }
 
@@ -138,8 +138,8 @@ public sealed class YamlProfileParserTests
         // Assert
         Assert.Single(profile.Resources);
         Assert.NotNull(profile.Resources[0].Properties);
-        Assert.Equal("Microsoft.VisualStudioCode", profile.Resources[0].Properties!["id"]);
-        Assert.Equal("winget", profile.Resources[0].Properties!["source"]);
+        Assert.Equal("Microsoft.VisualStudioCode", profile.Resources[0].Properties["id"]);
+        Assert.Equal("winget", profile.Resources[0].Properties["source"]);
     }
 
     [Fact]
@@ -147,7 +147,7 @@ public sealed class YamlProfileParserTests
     {
         // Act & Assert
         Assert.Throws<ArgumentNullException>(() =>
-            parser.Parse(null!, "null.dsc.yaml"));
+            parser.Parse(null, "null.dsc.yaml"));
     }
 
     [Fact]

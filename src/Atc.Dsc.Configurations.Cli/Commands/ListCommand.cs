@@ -4,6 +4,10 @@ namespace Atc.Dsc.Configurations.Cli.Commands;
 /// <c>atc-dsc list</c> — displays available DSC profiles in a formatted table
 /// or as JSON. Non-interactive; suitable for piping and CI/CD scripts.
 /// </summary>
+/// <param name="repository">The repository that provides the DSC profiles.</param>
+/// <param name="parser">The parser that reads the profile YAML.</param>
+/// <param name="jsonOptions">The options for the <c>--json</c> output.</param>
+/// <param name="console">The console to write to.</param>
 public sealed class ListCommand(
     IProfileRepository repository,
     IProfileParser parser,
