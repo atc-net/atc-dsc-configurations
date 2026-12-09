@@ -46,7 +46,7 @@ public sealed class ApplyCommand(
         {
             if (settings.Json)
             {
-                await WriteJsonAsync([], cancellationToken);
+                await console.WriteJsonAsync(Array.Empty<ExecutionResult>(), jsonOptions, cancellationToken);
             }
             else
             {
@@ -70,7 +70,7 @@ public sealed class ApplyCommand(
 
         if (settings.Json)
         {
-            await WriteJsonAsync(results, cancellationToken);
+            await console.WriteJsonAsync(results, jsonOptions, cancellationToken);
         }
         else
         {
@@ -171,15 +171,6 @@ public sealed class ApplyCommand(
         var failed = total - passed;
 
         console.MarkupLine($"  [bold]Results:[/] {passed} passed, {failed} failed, {total} total");
-    }
-
-    private Task WriteJsonAsync(
-        List<ExecutionResult> results,
-        CancellationToken cancellationToken)
-    {
-        // Written as it is: not wrapped at the console width, which would break long string values.
-        var json = JsonSerializer.Serialize(results, jsonOptions);
-        return console.Profile.Out.Writer.WriteLineAsync(json.AsMemory(), cancellationToken);
     }
 
     private async Task<List<(string Name, string Path)>> ResolveFilesAsync(
