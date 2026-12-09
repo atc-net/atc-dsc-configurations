@@ -4,6 +4,7 @@ namespace Atc.Dsc.Configurations.Cli.Tui;
 /// Loads paired extension manifest files (VSCode, Visual Studio) for a
 /// DSC profile and formats them for display.
 /// </summary>
+/// <param name="repository">The repository that provides the extension manifest files.</param>
 internal sealed class ExtensionLoader(IProfileRepository repository)
 {
     private readonly HashSet<string> notFoundFiles = new(StringComparer.OrdinalIgnoreCase);

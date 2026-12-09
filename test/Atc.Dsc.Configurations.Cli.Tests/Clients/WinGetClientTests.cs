@@ -21,11 +21,11 @@ public sealed class WinGetClientTests
         // Assert
         Assert.Equal(3, result.Count);
         Assert.True(result.TryGetValue("7zip.7zip", out var zip));
-        Assert.Equal("25.01", zip!.InstalledVersion);
+        Assert.Equal("25.01", zip.InstalledVersion);
         Assert.Equal("26.00", zip.AvailableVersion);
 
         Assert.True(result.TryGetValue("Git.Git", out var git));
-        Assert.Equal("2.53.0.2", git!.InstalledVersion);
+        Assert.Equal("2.53.0.2", git.InstalledVersion);
         Assert.Null(git.AvailableVersion);
     }
 

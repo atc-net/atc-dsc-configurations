@@ -5,6 +5,10 @@ namespace Atc.Dsc.Configurations.Cli.Commands;
 /// against one or more profiles and reports per-resource compliance state.
 /// Read-only — does not modify the system.
 /// </summary>
+/// <param name="repository">The repository that provides the DSC profiles.</param>
+/// <param name="dscClient">The client that runs DSC operations with the DSC v3 CLI.</param>
+/// <param name="jsonOptions">The options for the <c>--json</c> output.</param>
+/// <param name="console">The console to write to.</param>
 public sealed class TestCommand(
     IProfileRepository repository,
     IDscClient dscClient,

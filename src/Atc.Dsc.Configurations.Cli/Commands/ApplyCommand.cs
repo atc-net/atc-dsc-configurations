@@ -6,6 +6,11 @@ namespace Atc.Dsc.Configurations.Cli.Commands;
 /// <c>--yes</c> for non-interactive confirmation, and <c>--json</c> (with <c>--yes</c>),
 /// which writes only the results as a JSON document.
 /// </summary>
+/// <param name="repository">The repository that provides the DSC profiles.</param>
+/// <param name="dscClient">The client that runs DSC operations with the DSC v3 CLI.</param>
+/// <param name="envInfo">The environment captured at startup: administrator rights, the DSC v3 CLI and WinGet.</param>
+/// <param name="jsonOptions">The options for the <c>--json</c> output.</param>
+/// <param name="console">The console to write to.</param>
 public sealed class ApplyCommand(
     IProfileRepository repository,
     IDscClient dscClient,

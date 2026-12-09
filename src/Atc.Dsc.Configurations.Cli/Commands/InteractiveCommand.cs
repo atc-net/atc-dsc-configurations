@@ -4,6 +4,8 @@ namespace Atc.Dsc.Configurations.Cli.Commands;
 /// Default command when <c>atc-dsc</c> is invoked with no arguments.
 /// Launches the interactive Terminal.Gui TUI for browsing and applying profiles.
 /// </summary>
+/// <param name="runner">The runner that starts the interactive terminal UI.</param>
+/// <param name="envInfo">The environment captured at startup: administrator rights, the DSC v3 CLI and WinGet.</param>
 public sealed class InteractiveCommand(
     IInteractiveRunner runner,
     EnvironmentInfo envInfo)
