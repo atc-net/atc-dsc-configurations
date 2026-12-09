@@ -6,9 +6,19 @@ namespace Atc.Dsc.Configurations.Cli;
 public static class Program
 {
     /// <summary>
-    /// The NuGet package id of the tool.
+    /// The NuGet package id of the tool, which the update check looks up.
     /// </summary>
     public const string PackageId = "atc-dsc";
+
+    /// <summary>
+    /// The environment variable that turns the update check off (<c>1</c> or <c>true</c>).
+    /// </summary>
+    public const string NoUpdateCheckVariable = "ATC_DSC_NO_UPDATE_CHECK";
+
+    /// <summary>
+    /// The command-line option that turns the update check off for one run.
+    /// </summary>
+    public const string NoUpdateCheckOption = "--no-update-check";
 
     /// <summary>
     /// Gets the version of the tool as it is shown to the user: the informational version without the commit hash.
@@ -23,10 +33,10 @@ public static class Program
     {
         ArgumentNullException.ThrowIfNull(args);
 
-        if (args.Contains("--no-update-check", StringComparer.OrdinalIgnoreCase))
+        if (args.Contains(NoUpdateCheckOption, StringComparer.OrdinalIgnoreCase))
         {
-            UpdateCheckRunner.SuppressForThisProcess();
-            args = [.. args.Where(a => !string.Equals(a, "--no-update-check", StringComparison.OrdinalIgnoreCase))];
+            ConsoleHelper.SuppressUpdateCheck();
+            args = [.. args.Where(a => !string.Equals(a, NoUpdateCheckOption, StringComparison.OrdinalIgnoreCase))];
         }
 
         CleanupTempFiles();

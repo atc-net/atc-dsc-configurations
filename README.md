@@ -14,6 +14,7 @@ Using DSC v3 configuration files, you can consolidate manual machine setup and p
   - [✨ Features](#-features)
   - [📋 Requirements](#-requirements)
   - [🚀 Applying Profiles](#-applying-profiles)
+  - [⚙️ Environment Variables](#️-environment-variables)
   - [💡 Use Case Scenarios](#-use-case-scenarios)
   - [🤝 How to contribute](#-how-to-contribute)
 
@@ -95,6 +96,21 @@ atc-dsc update
 dsc config set --file .\configurations\<profile>.dsc.yaml
 dsc config test --file .\configurations\<profile>.dsc.yaml
 ```
+
+## ⚙️ Environment Variables
+
+| Variable | Description |
+|----------|-------------|
+| `ATC_DSC_NO_UPDATE_CHECK=1` | Disable the NuGet update check on startup (`true` works too) |
+
+In a terminal, `atc-dsc` starts with the ATC banner and checks nuget.org for a newer version, for at most 2 seconds.
+When there is one, it shows the `dotnet tool update -g atc-dsc` command.
+
+To skip the update check for one run, add `--no-update-check`, e.g. `atc-dsc list --no-update-check`.
+The update check is also skipped in CI environments (`CI` set to `true` or `1`).
+
+The banner and the update check are skipped when the output is redirected (a pipe, a CI log, a coding agent) and
+for `--json`, `--raw` and `--version`, so standard output holds only the result.
 
 ## 💡 Use Case Scenarios
 

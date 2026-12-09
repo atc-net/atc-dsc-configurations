@@ -19,7 +19,7 @@ public sealed class TestCommand(
     {
         ArgumentNullException.ThrowIfNull(settings);
 
-        await ConsoleHelper.WriteHeaderAsync(cancellationToken);
+        await ConsoleHelper.WriteHeaderAsync(settings.Json, cancellationToken);
 
         var results = new List<ExecutionResult>();
         var hasFailure = false;

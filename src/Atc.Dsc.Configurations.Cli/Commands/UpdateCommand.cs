@@ -12,7 +12,7 @@ public sealed class UpdateCommand(IProfileRepository repository)
         Spectre.Console.Cli.CommandContext context,
         CancellationToken cancellationToken)
     {
-        await ConsoleHelper.WriteHeaderAsync(cancellationToken);
+        await ConsoleHelper.WriteHeaderAsync(machineReadableOutput: false, cancellationToken);
 
         repository.InvalidateCache();
         AnsiConsole.MarkupLine("[dim]Cache cleared.[/]");

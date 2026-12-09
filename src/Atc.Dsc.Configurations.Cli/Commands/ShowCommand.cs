@@ -17,7 +17,7 @@ public sealed class ShowCommand(
     {
         ArgumentNullException.ThrowIfNull(settings);
 
-        await ConsoleHelper.WriteHeaderAsync(cancellationToken);
+        await ConsoleHelper.WriteHeaderAsync(settings.Raw, cancellationToken);
 
         var fileName = ProfileFileNameExtensions.ResolveFileName(settings.Profile);
         string content;
