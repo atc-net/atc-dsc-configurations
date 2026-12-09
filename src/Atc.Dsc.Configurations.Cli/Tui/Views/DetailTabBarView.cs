@@ -44,6 +44,7 @@ internal sealed class DetailTabBarView : View
         Move(0, 0);
 
         var col = 0;
+
         for (var i = 0; i < labels.Length; i++)
         {
             columnStarts[i] = col;

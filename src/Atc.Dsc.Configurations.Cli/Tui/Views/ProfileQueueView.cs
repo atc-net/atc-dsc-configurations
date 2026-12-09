@@ -64,6 +64,7 @@ internal sealed class ProfileQueueView : View
         if (index >= 0 && index < statuses.Length)
         {
             statuses[index] = status;
+
             if (status is QueueItemStatus.Passed or QueueItemStatus.Failed)
             {
                 completed++;

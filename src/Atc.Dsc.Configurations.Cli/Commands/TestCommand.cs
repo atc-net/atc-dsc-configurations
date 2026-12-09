@@ -50,6 +50,7 @@ public sealed class TestCommand(
             }
 
             hasFailure = true;
+
             if (!settings.Continue)
             {
                 break;

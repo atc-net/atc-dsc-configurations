@@ -229,6 +229,7 @@ public sealed class WinGetClient
         var version = ExtractField(line, versionCol, versionEnd).Trim();
 
         string? available = null;
+
         if (availableCol > 0 && line.Length > availableCol)
         {
             var av = line[availableCol..].Trim();
