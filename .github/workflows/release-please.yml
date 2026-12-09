@@ -8,43 +8,55 @@ on:
 jobs:
   release-please:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write  # required for NuGet Trusted Publishing (OIDC)
+
     steps:
       - name: release-please
         id: release
-        uses: googleapis/release-please-action@v4
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         with:
           token: ${{ secrets.RELEASE_PLEASE_PAT }}
 
       - name: 🛒 Checkout repository
         if: ${{ steps.release.outputs.release_created }}
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          token: ${{ secrets.RELEASE_PLEASE_PAT }}
+          ref: ${{ steps.release.outputs.tag_name }}
 
-      - name: ⚙️ Setup dotnet 10.0.x
+      - name: ⚙️ Setup .NET
         if: ${{ steps.release.outputs.release_created }}
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         with:
           dotnet-version: '10.0.x'
 
       - name: 🧹 Clean
         if: ${{ steps.release.outputs.release_created }}
-        run: dotnet clean -c Release && dotnet nuget locals all --clear
+        run: dotnet clean Atc.Dsc.Configurations.slnx -c Release && dotnet nuget locals all --clear
 
       - name: 🔁 Restore packages
         if: ${{ steps.release.outputs.release_created }}
-        run: dotnet restore
+        run: dotnet restore Atc.Dsc.Configurations.slnx
 
-      - name: 🛠️ Building library in release mode
+      - name: 🛠️ Build solution
         if: ${{ steps.release.outputs.release_created }}
-        run: dotnet build -c Release --no-restore /p:UseSourceLink=true
+        run: dotnet build Atc.Dsc.Configurations.slnx -c Release --no-restore /p:UseSourceLink=true
 
-      - name: 🗳️ Creating library package for release
+      # The version comes from the single <Version> in Directory.Build.props that release-please bumps.
+      # Every project with IsPackable=true (the atc-dsc tool) produces a package, all with that same version.
+      - name: 🗳️ Creating packages for release
         if: ${{ steps.release.outputs.release_created }}
-        run: dotnet pack -c Release --no-restore -o ${GITHUB_WORKSPACE}/packages /p:PublicRelease=true
+        run: dotnet pack Atc.Dsc.Configurations.slnx -c Release --no-restore -o "${{ github.workspace }}/packages"
+
+      - name: 🔑 NuGet login (OIDC → short-lived API key)
+        if: ${{ steps.release.outputs.release_created }}
+        id: nuget-login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ secrets.NUGET_USER }}
 
       - name: 📦 Push packages to NuGet
         if: ${{ steps.release.outputs.release_created }}
-        run: |
-          dotnet nuget push ${GITHUB_WORKSPACE}/packages/*.nupkg -k ${{ secrets.NUGET_KEY }} -s https://api.nuget.org/v3/index.json --skip-duplicate --no-symbols
+        run: dotnet nuget push "${{ github.workspace }}/packages/*.nupkg" -k "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" -s https://api.nuget.org/v3/index.json --skip-duplicate --no-symbols
