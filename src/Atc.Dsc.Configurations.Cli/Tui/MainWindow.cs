@@ -220,6 +220,7 @@ public sealed class MainWindow : Window
         string text)
     {
         view.Clear();
+
         if (string.IsNullOrEmpty(text))
         {
             return;
@@ -420,6 +421,7 @@ public sealed class MainWindow : Window
     {
         spinner.Label = "Loading profiles...";
         spinner.Start();
+
         try
         {
             var summaries = await repository.ListProfilesAsync();
@@ -776,6 +778,7 @@ public sealed class MainWindow : Window
 
         spinner.Label = $"Loading {summary.Name}...";
         spinner.Start();
+
         try
         {
             var content = await repository.GetProfileContentAsync(summary.FileName);
@@ -916,6 +919,7 @@ public sealed class MainWindow : Window
         IReadOnlyList<Resource> resources)
     {
         var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+
         foreach (var res in resources)
         {
             var type = AbbreviateType(res.Type);
@@ -924,6 +928,7 @@ public sealed class MainWindow : Window
         }
 
         var result = new List<(string, int)>(counts.Count);
+
         foreach (var kvp in counts)
         {
             result.Add((kvp.Key, kvp.Value));
@@ -1291,6 +1296,7 @@ public sealed class MainWindow : Window
         }
 
         var name = match.Groups["name"].Value;
+
         for (var i = 0; i < resources.Count; i++)
         {
             if (resources[i].Name.Equals(name, StringComparison.Ordinal))

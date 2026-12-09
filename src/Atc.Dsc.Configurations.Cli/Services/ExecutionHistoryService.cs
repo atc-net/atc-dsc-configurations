@@ -84,6 +84,7 @@ public sealed class ExecutionHistoryService : IExecutionHistoryService, IDisposa
             DateTimeOffset.UtcNow);
 
         await semaphore.WaitAsync();
+
         try
         {
             entries.Add(entry);

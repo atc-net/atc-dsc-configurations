@@ -127,6 +127,7 @@ public sealed class ApplyCommand(
         foreach (var res in result.Results.Where(r => r.State == ResourceState.Failed))
         {
             AnsiConsole.MarkupLine($"    [red]\u2717 {res.Name.EscapeMarkup()}[/]");
+
             if (res.ErrorMessage is not null)
             {
                 AnsiConsole.MarkupLine($"      {res.ErrorMessage.EscapeMarkup()}");

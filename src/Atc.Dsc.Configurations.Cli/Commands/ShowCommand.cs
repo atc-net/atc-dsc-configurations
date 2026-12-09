@@ -60,6 +60,7 @@ public sealed class ShowCommand(
             }
 
             var dependsOnNode = resNode.AddNode("[dim]Depends on:[/]");
+
             foreach (var dependsOn in resource.DependsOn)
             {
                 dependsOnNode.AddNode($"[dim]{dependsOn.EscapeMarkup()}[/]");
