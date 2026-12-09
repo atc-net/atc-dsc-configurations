@@ -532,12 +532,12 @@ public sealed class MainWindow : Window
             FocusRightPane();
             key.Handled = true;
         }
-        else if ((key == Key.CursorLeft || key == '[') && !profileList.HasFocus)
+        else if ((key == Key.CursorLeft || key.IsCharacter('[')) && !profileList.HasFocus)
         {
             SwitchDetailTab((activeDetailTab - 1 + DetailTabLabels.Length) % DetailTabLabels.Length);
             key.Handled = true;
         }
-        else if ((key == Key.CursorRight || key == ']') && !profileList.HasFocus)
+        else if ((key == Key.CursorRight || key.IsCharacter(']')) && !profileList.HasFocus)
         {
             SwitchDetailTab((activeDetailTab + 1) % DetailTabLabels.Length);
             key.Handled = true;
@@ -647,12 +647,12 @@ public sealed class MainWindow : Window
             _ = RunGuardedAsync(() => ExecuteSelectedAsync(ExecutionMode.Apply));
             key.Handled = true;
         }
-        else if (key == '/')
+        else if (key.IsCharacter('/'))
         {
             FocusFilter();
             key.Handled = true;
         }
-        else if (key == '?')
+        else if (key.IsCharacter('?'))
         {
             ShowHelp();
             key.Handled = true;
