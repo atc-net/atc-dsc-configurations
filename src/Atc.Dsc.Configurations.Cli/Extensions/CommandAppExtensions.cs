@@ -14,6 +14,7 @@ public static class CommandAppExtensions
         {
             config.SetApplicationName(Program.PackageId);
             config.SetApplicationVersion(Program.GetDisplayVersion());
+            config.UseStrictParsing();
 
             config
                 .AddCommand<ListCommand>("list")
