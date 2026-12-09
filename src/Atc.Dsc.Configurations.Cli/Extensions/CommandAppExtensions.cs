@@ -12,6 +12,9 @@ public static class CommandAppExtensions
 
         app.Configure(config =>
         {
+            config.SetApplicationName(Program.PackageId);
+            config.SetApplicationVersion(Program.GetDisplayVersion());
+
             config
                 .AddCommand<ListCommand>("list")
                 .WithDescription("List available DSC profiles")

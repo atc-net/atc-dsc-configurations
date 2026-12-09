@@ -16,9 +16,7 @@ public static class ConsoleHelper
     {
         System.Console.OutputEncoding = Encoding.UTF8;
 
-        var version = typeof(ConsoleHelper).Assembly
-            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()
-            ?.InformationalVersion.Split('+')[0] ?? "dev";
+        var version = Program.GetDisplayVersion();
 
         if (!System.Console.IsOutputRedirected)
         {

@@ -5,6 +5,20 @@ namespace Atc.Dsc.Configurations.Cli;
 /// </summary>
 public static class Program
 {
+    /// <summary>
+    /// The NuGet package id of the tool.
+    /// </summary>
+    public const string PackageId = "atc-dsc";
+
+    /// <summary>
+    /// Gets the version of the tool as it is shown to the user: the informational version without the commit hash.
+    /// </summary>
+    /// <returns>The version, for example <c>1.6.0</c>, or <c>dev</c> when the assembly has none.</returns>
+    public static string GetDisplayVersion()
+        => typeof(Program).Assembly
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()
+            ?.InformationalVersion.Split('+')[0] ?? "dev";
+
     public static async Task<int> Main(string[] args)
     {
         ArgumentNullException.ThrowIfNull(args);
