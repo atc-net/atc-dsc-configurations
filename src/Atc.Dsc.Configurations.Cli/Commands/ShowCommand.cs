@@ -6,7 +6,8 @@ namespace Atc.Dsc.Configurations.Cli.Commands;
 /// </summary>
 public sealed class ShowCommand(
     IProfileRepository repository,
-    IProfileParser parser)
+    IProfileParser parser,
+    IAnsiConsole console)
     : AsyncCommand<ShowCommandSettings>
 {
     /// <inheritdoc />
@@ -28,13 +29,14 @@ public sealed class ShowCommand(
         }
         catch (Exception ex) when (ex is HttpRequestException or JsonException or FileNotFoundException)
         {
-            AnsiConsole.MarkupLine($"[red]Profile not found:[/] {settings.Profile.EscapeMarkup()}");
+            console.MarkupLine($"[red]Profile not found:[/] {settings.Profile.EscapeMarkup()}");
             return ConsoleExitStatusCodes.Failure;
         }
 
         if (settings.Raw)
         {
-            AnsiConsole.WriteLine(content);
+            // Unchanged: not wrapped at the console width and not read as markup.
+            await console.Profile.Out.Writer.WriteAsync(content.AsMemory(), cancellationToken);
             return ConsoleExitStatusCodes.Success;
         }
 
@@ -67,7 +69,7 @@ public sealed class ShowCommand(
             }
         }
 
-        AnsiConsole.Write(tree);
+        console.Write(tree);
 
         return ConsoleExitStatusCodes.Success;
     }
