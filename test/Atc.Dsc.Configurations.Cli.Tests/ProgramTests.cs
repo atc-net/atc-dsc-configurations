@@ -16,7 +16,7 @@ public sealed class ProgramTests
         var app = CreateApp(console);
 
         // Act
-        var exitCode = await Program.RunAsync(app, args, TestContext.Current.CancellationToken);
+        var exitCode = await app.RunAsync(args, TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(1, exitCode);
@@ -31,7 +31,7 @@ public sealed class ProgramTests
         var app = CreateApp(console);
 
         // Act
-        var exitCode = await Program.RunAsync(app, ["--version"], TestContext.Current.CancellationToken);
+        var exitCode = await app.RunAsync(["--version"], TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(0, exitCode);
@@ -39,7 +39,7 @@ public sealed class ProgramTests
 
     private static CommandApp<InteractiveCommand> CreateApp(TestConsole console)
     {
-        var app = new CommandApp<InteractiveCommand>();
+        var app = CommandAppFactory.CreateWithRootCommand<InteractiveCommand>(new ServiceCollection());
         app.ConfigureCommands();
         app.Configure(config => config.ConfigureConsole(console));
         return app;

@@ -23,7 +23,7 @@
 
   <ItemGroup>
     <PackageReference Include="Atc" Version="4.6.0" />
-    <PackageReference Include="Atc.Console.Spectre" Version="4.1.0" />
+    <PackageReference Include="Atc.Console.Spectre" Version="4.1.1" />
     <PackageReference Include="Terminal.Gui" Version="2.0.1" />
     <PackageReference Include="CliWrap" Version="3.10.5" />
     <PackageReference Include="YamlDotNet" Version="17.1.0" />

@@ -79,26 +79,7 @@ public static class Program
             args = ["list"];
         }
 
-        return await RunAsync(app, args);
-    }
-
-    /// <summary>
-    /// Runs the command line and gives its exit code. Spectre.Console.Cli gives a negative code for invalid
-    /// arguments and unexpected errors, which becomes <see cref="ConsoleExitStatusCodes.Failure"/>.
-    /// </summary>
-    /// <param name="app">The command application.</param>
-    /// <param name="args">The command-line arguments.</param>
-    /// <param name="cancellationToken">A token that cancels the command.</param>
-    /// <returns>The exit code of the process.</returns>
-    internal static async Task<int> RunAsync(
-        ICommandApp app,
-        string[] args,
-        CancellationToken cancellationToken = default)
-    {
-        var exitCode = await app.RunAsync(args, cancellationToken);
-        return exitCode < 0
-            ? ConsoleExitStatusCodes.Failure
-            : exitCode;
+        return await app.RunAsync(args);
     }
 
     private static ConsoleLoggerConfiguration BuildLoggerConfiguration()
