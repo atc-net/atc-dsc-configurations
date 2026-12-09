@@ -10,7 +10,7 @@ public sealed class InteractiveCommand(
     : AsyncCommand
 {
     /// <inheritdoc />
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         Spectre.Console.Cli.CommandContext context,
         CancellationToken cancellationToken)
     {
