@@ -8,7 +8,8 @@ namespace Atc.Dsc.Configurations.Cli.Commands;
 public sealed class TestCommand(
     IProfileRepository repository,
     IDscClient dscClient,
-    JsonSerializerOptions jsonOptions)
+    JsonSerializerOptions jsonOptions,
+    IAnsiConsole console)
     : AsyncCommand<TestCommandSettings>
 {
     /// <inheritdoc />
@@ -28,19 +29,16 @@ public sealed class TestCommand(
         {
             var fileName = ProfileFileNameExtensions.ResolveFileName(profile);
 
-            var tempPath = await AnsiConsole
-                .Status()
-                .Spinner(Spinner.Known.Dots)
-                .StartAsync(
-                    $"Downloading {profile}...",
-                    _ => repository.DownloadToTempAsync(fileName, cancellationToken));
+            // With --json, nothing but the JSON document is written: no spinner.
+            var tempPath = await RunWithStatusAsync(
+                $"Downloading {profile}...",
+                settings.Json,
+                () => repository.DownloadToTempAsync(fileName, cancellationToken));
 
-            var result = await AnsiConsole
-                .Status()
-                .Spinner(Spinner.Known.Dots)
-                .StartAsync(
-                    $"Testing {profile}...",
-                    _ => dscClient.TestAsync(tempPath, cancellationToken));
+            var result = await RunWithStatusAsync(
+                $"Testing {profile}...",
+                settings.Json,
+                () => dscClient.TestAsync(tempPath, cancellationToken));
 
             results.Add(result);
 
@@ -59,8 +57,7 @@ public sealed class TestCommand(
 
         if (settings.Json)
         {
-            var json = JsonSerializer.Serialize(results, jsonOptions);
-            AnsiConsole.WriteLine(json);
+            await console.WriteJsonAsync(results, jsonOptions, cancellationToken);
         }
         else
         {
@@ -72,14 +69,25 @@ public sealed class TestCommand(
             : ConsoleExitStatusCodes.Success;
     }
 
-    private static void RenderResults(
+    private Task<T> RunWithStatusAsync<T>(
+        string status,
+        bool json,
+        Func<Task<T>> action)
+        => json
+            ? action()
+            : console
+                .Status()
+                .Spinner(Spinner.Known.Dots)
+                .StartAsync(status, _ => action());
+
+    private void RenderResults(
         List<ExecutionResult> results,
         bool verbose)
     {
         foreach (var result in results)
         {
             var statusIcon = result.Success ? "[green]PASS[/]" : "[red]FAIL[/]";
-            AnsiConsole.MarkupLine($"  {statusIcon} {result.ProfileName.EscapeMarkup()} [dim]({result.Duration.TotalSeconds:F1}s)[/]");
+            console.MarkupLine($"  {statusIcon} {result.ProfileName.EscapeMarkup()} [dim]({result.Duration.TotalSeconds:F1}s)[/]");
 
             if (!verbose && result.Success)
             {
@@ -99,21 +107,21 @@ public sealed class TestCommand(
                     _ => "[dim]?[/]",
                 };
 
-                AnsiConsole.MarkupLine($"    {icon} {res.Name.EscapeMarkup()} [dim]{res.Type.EscapeMarkup()}[/]");
+                console.MarkupLine($"    {icon} {res.Name.EscapeMarkup()} [dim]{res.Type.EscapeMarkup()}[/]");
 
                 if (res.ErrorMessage is not null)
                 {
-                    AnsiConsole.MarkupLine($"      [red]{res.ErrorMessage.EscapeMarkup()}[/]");
+                    console.MarkupLine($"      [red]{res.ErrorMessage.EscapeMarkup()}[/]");
                 }
             }
         }
 
-        AnsiConsole.WriteLine();
+        console.WriteLine();
 
         var total = results.Count;
         var passed = results.Count(r => r.Success);
         var failed = total - passed;
 
-        AnsiConsole.MarkupLine($"  [bold]Results:[/] {passed} passed, {failed} failed, {total} total");
+        console.MarkupLine($"  [bold]Results:[/] {passed} passed, {failed} failed, {total} total");
     }
 }

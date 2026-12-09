@@ -7,7 +7,8 @@ namespace Atc.Dsc.Configurations.Cli.Commands;
 public sealed class ListCommand(
     IProfileRepository repository,
     IProfileParser parser,
-    JsonSerializerOptions jsonOptions)
+    JsonSerializerOptions jsonOptions,
+    IAnsiConsole console)
     : AsyncCommand<ListCommandSettings>
 {
     /// <inheritdoc />
@@ -24,8 +25,7 @@ public sealed class ListCommand(
 
         if (settings.Json)
         {
-            var json = JsonSerializer.Serialize(summaries, jsonOptions);
-            AnsiConsole.WriteLine(json);
+            await console.WriteJsonAsync(summaries, jsonOptions, cancellationToken);
             return ConsoleExitStatusCodes.Success;
         }
 
@@ -63,7 +63,7 @@ public sealed class ListCommand(
             }
         }
 
-        AnsiConsole.Write(table);
+        console.Write(table);
 
         return ConsoleExitStatusCodes.Success;
     }
